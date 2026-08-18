@@ -1,106 +1,197 @@
-# lacam0
+# LaCAM-MAPF
 
 [![MIT License](http://img.shields.io/badge/license-MIT-blue.svg?style=flat)](LICENSE)
 [![CI](https://github.com/Kei18/lacam0/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Kei18/lacam0/actions/workflows/ci.yml)
 
-This repository provides a basic implementation of [LaCAM](https://kei18.github.io/lacam-project/) for multi-agent pathfinding (MAPF).
-The code has been cleaned up and refactored from the original repositories with the aim of making LaCAM easier to extend.
-See ["Implemented Techniques"](#implemented-techniques) to find out what has been implemented.
-For advanced one, please check the project page.
+**LaCAM-MAPF** is a C++17 implementation of **LaCAM (Lazy Constraints Addition for Multi-Agent Path Finding)** for solving **Multi-Agent Path Finding (MAPF)** problems.
 
-![](./assets/mapf.gif)
+The implementation has been cleaned up and refactored from the original LaCAM repositories with an emphasis on **clarity, extensibility, and experimentation**.
 
-## Building
+It includes several techniques from recent LaCAM research, including tree rewiring, node reinsertion, random restart, non-deterministic node extraction, PIBT swap, and hindrance handling.
 
-All you need is [CMake](https://cmake.org/) (≥v3.16).
-The code is written in C++(17).
+## Features
 
-First, clone this repo with submodules.
+* 🚀 LaCAM-based Multi-Agent Path Finding solver
+* 🧩 Modular and extensible C++17 implementation
+* 🌳 Tree rewiring (LaCAM*)
+* 🔄 Node reinsertion
+* 🎲 Random restart
+* ⚡ Non-deterministic node extraction
+* 🔀 PIBT swap
+* 🚧 Hindrance handling
+* 🧪 Built-in CTest support
+* 📊 Compatible with the MAPF Visualizer
+* 🔬 Experiment utilities through `mapf-lib-exp`
+
+## Requirements
+
+* **CMake ≥ 3.16**
+* **C++17-compatible compiler**
+* `make`
+* Git
+
+## Build
+
+Clone the repository together with its submodules:
 
 ```sh
-git clone --recursive {this repo}
+git clone --recursive https://github.com/Kei18/lacam-mapf.git
+cd lacam-mapf
 ```
 
-Then, build the project.
+Build the project:
 
 ```sh
-cmake -B build && make -C build -j4
+cmake -B build
+make -C build -j4
+```
+
+The executable will be generated at:
+
+```text
+build/main
 ```
 
 ## Usage
 
+Run the solver with a MAPF scenario and map:
+
 ```sh
-build/main -i assets/random-32-32-10-random-1.scen -m assets/random-32-32-10.map -N 400 -v 3
+build/main \
+  -i assets/random-32-32-10-random-1.scen \
+  -m assets/random-32-32-10.map \
+  -N 400 \
+  -v 3
 ```
 
-The result will be saved in `build/result.txt`.
+The resulting solution will be written to:
 
-You can find details of all parameters with:
+```text
+build/result.txt
+```
+
+To see all available command-line options:
 
 ```sh
 build/main --help
 ```
 
-## Visualizer
+## Visualization
 
-This repository is compatible with [kei18@mapf-visualizer](https://github.com/kei18/mapf-visualizer).
-For example,
+The generated MAPF solutions can be visualized using the companion **mapf-visualizer** project.
+
+For example:
 
 ```sh
-mapf-visualizer assets/random-32-32-10.map build/result.txt
+mapf-visualizer \
+  assets/random-32-32-10.map \
+  build/result.txt
 ```
+
+This makes it possible to inspect the resulting multi-agent paths and solver behavior visually.
 
 ## Implemented Techniques
 
-- tree rewiring (i.e., LaCAM*) [[IJCAI-23]](https://kei18.github.io/lacam2)
-- node reinsert [[AAAI-23]](https://kei18.github.io/lacam)
-- random restart [[IJCAI-23]](https://kei18.github.io/lacam2)
-- non-deterministic node extraction [[AAMAS-24]](https://kei18.github.io/lacam3)
-- PIBT swap [[IJCAI-23]](https://kei18.github.io/lacam2)
-- hindrance [[SoCS-25]](https://arxiv.org/abs/2505.12623)
+The current implementation includes the following techniques from recent MAPF research:
 
-### Roadmaps
+| Technique                         | Reference                                   |
+| --------------------------------- | ------------------------------------------- |
+| Tree rewiring (LaCAM*)            | [IJCAI-23](https://kei18.github.io/lacam2)  |
+| Node reinsertion                  | [AAAI-23](https://kei18.github.io/lacam)    |
+| Random restart                    | [IJCAI-23](https://kei18.github.io/lacam2)  |
+| Non-deterministic node extraction | [AAMAS-24](https://kei18.github.io/lacam3)  |
+| PIBT swap                         | [IJCAI-23](https://kei18.github.io/lacam2)  |
+| Hindrance                         | [SoCS-25](https://arxiv.org/abs/2505.12623) |
 
-I may integrate the following techniques:
-- regret learning [[SoCS-25]](https://arxiv.org/abs/2505.12623)
-- iterative refinement (aka. LNS) [[IROS-21]](https://kei18.github.io/mapf-IR/)
+### Roadmap
+
+The following techniques may be integrated in future versions:
+
+* Regret learning — [SoCS-25](https://arxiv.org/abs/2505.12623)
+* Iterative refinement / Large Neighborhood Search (LNS) — [IROS-21](https://kei18.github.io/mapf-IR/)
 
 ## Experiment Utilities
 
-You can use [kei18@mapf-lib-exp](https://github.com/Kei18/mapf-lib-exp/), written in Julia.
+For benchmarking and large-scale experiments, this repository can be used with **mapf-lib-exp**, a Julia-based experiment framework.
 
 ### Setup
 
+Add the experiment framework as a submodule:
+
 ```sh
 git submodule add git@github.com:Kei18/mapf-lib-exp.git scripts
+```
+
+Then run its setup script:
+
+```sh
 sh scripts/setup.sh
 ```
 
-### Usage
+### Running Experiments
+
+Start Julia with the project environment and automatic threading:
 
 ```sh
 julia --project=scripts/ --threads=auto
-> include("scripts/eval.jl"); main("scripts/config/mapf-bench.yaml")
 ```
 
-The results will be stored in `../data`
+Then run the experiment configuration:
 
+```julia
+include("scripts/eval.jl")
+main("scripts/config/mapf-bench.yaml")
+```
 
-## License
+Experiment results will be stored in:
 
-This software is released under the MIT License, see [LICENSE.txt](LICENSE.txt).
+```text
+../data
+```
 
+## Testing
 
-## Notes
+Run the project's test suite with CTest:
 
-### install pre-commit for formatting
+```sh
+ctest --test-dir ./build
+```
+
+## Code Formatting
+
+Install the repository's pre-commit hooks:
 
 ```sh
 pre-commit install
 ```
 
-### simple test
+After installation, formatting and configured checks can be run automatically before commits.
 
-```sh
-ctest --test-dir ./build
+## Project Structure
+
+```text
+.
+├── assets/              # MAPF maps, scenarios, and visualization assets
+├── scripts/              # Experiment utilities
+├── src/                  # LaCAM implementation
+├── test/                 # Tests
+├── CMakeLists.txt        # CMake build configuration
+├── LICENSE.txt           # MIT License
+└── README.md             # Project documentation
 ```
+
+## Research
+
+LaCAM is a family of algorithms for solving Multi-Agent Path Finding problems.
+
+For the latest research, advanced techniques, and publications, see the official LaCAM project page:
+
+https://kei18.github.io/lacam-project/
+
+This repository focuses on providing a clean and extensible implementation suitable for experimentation and further development.
+
+## License
+
+This project is released under the **MIT License**.
+
+See [LICENSE.txt](LICENSE.txt) for the complete license text.
